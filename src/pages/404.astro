@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/course.css';
+---
+
+<Base
+	title="Page not found"
+	description="That page doesn't exist. Head back home or into the question bank."
+>
+	<div class="wrap">
+		<div class="page-head">
+			<p class="tagline">// 404 · segfault</p>
+			<h1>This address doesn't map to anything.</h1>
+			<p class="lede">
+				The page you were after isn't here — it may have moved, or the link was
+				wrong. No harm done.
+			</p>
+		</div>
+
+		<div class="section-block">
+			<p class="lede" style="margin-bottom:1.25rem">Try one of these instead:</p>
+			<nav class="footer-nav" aria-label="Recovery links" style="font-size:1rem">
+				<a href="/">← Home</a>
+				<a href="/courses/embedded-system-design/">Question bank</a>
+				<a href="/roadmap/">Roadmap</a>
+			</nav>
+		</div>
+	</div>
+</Base>

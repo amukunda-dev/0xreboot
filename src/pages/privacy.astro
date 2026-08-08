@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/course.css';
+
+// Bump this whenever the policy text is reviewed. See the review-note below —
+// this is scaffolding, NOT legal advice, and must be reviewed by a lawyer
+// before the waitlist (Tier 1) starts collecting real email addresses.
+const lastReviewed = '2026-08-08';
+---
+
+<Base
+	title="Privacy Policy"
+	description="What 0xREBOOT collects, why, and how to ask for deletion."
+>
+	<div class="wrap">
+		<div class="page-head">
+			<p class="tagline">// privacy</p>
+			<h1>Privacy Policy</h1>
+		</div>
+
+		<div class="section-block legal">
+			<!-- LEGAL REVIEW REQUIRED before Tier 1 (waitlist) ships. This is
+			     placeholder scaffolding written by a non-lawyer, not final text. -->
+			<p class="review-note">
+				<strong>Draft — needs legal review.</strong> This is placeholder
+				scaffolding, not legal advice, and must be reviewed by a qualified
+				professional before the waitlist goes live and starts collecting email
+				addresses. Last reviewed: {lastReviewed}.
+			</p>
+
+			<p>
+				0xREBOOT (&ldquo;we&rdquo;, &ldquo;us&rdquo;) runs an educational website
+				about embedded systems. This policy explains what we collect and why.
+			</p>
+
+			<h2>What we collect</h2>
+			<ul>
+				<li><strong>Analytics.</strong> Aggregate, privacy-respecting usage data
+					(pages viewed, rough traffic sources) to understand what content is
+					useful. We aim to avoid collecting personally identifying information
+					here.</li>
+				<li><strong>Waitlist email (coming soon).</strong> If you choose to join
+					the waitlist, we store the email address you give us so we can contact
+					you about the product. This form is not live yet; when it is, this
+					section will be updated with the exact provider and retention terms.</li>
+			</ul>
+
+			<h2>Why we collect it</h2>
+			<p>
+				Analytics helps us prioritise which free content to build. A waitlist
+				email is used only to tell you about launch and related updates — not
+				sold, and not used for unrelated marketing.
+			</p>
+
+			<h2>Third parties</h2>
+			<p>
+				We use an analytics provider and, once the waitlist is live, an email
+				tool. These providers process data on our behalf. Their names and links
+				to their own policies will be listed here before the waitlist launches.
+			</p>
+
+			<h2>Deletion &amp; requests</h2>
+			<p>
+				You can ask us to delete any data we hold about you — including removing
+				your address from the waitlist — by getting in touch. Once contact
+				details are finalised, they will appear here.
+			</p>
+
+			<h2>Changes</h2>
+			<p>
+				We may update this policy as the product changes. Material changes will
+				be reflected in the &ldquo;last reviewed&rdquo; date above.
+			</p>
+		</div>
+	</div>
+</Base>

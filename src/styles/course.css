@@ -183,6 +183,31 @@
   .q-item .qlevel { grid-column: 2; }
 }
 
+/* ---- legal / prose pages (privacy, terms) ---- */
+.legal { max-width: 68ch; }
+.legal .review-note {
+  border: 1px dashed var(--copper);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--copper) 8%, transparent);
+  color: var(--muted);
+  padding: 1rem 1.15rem;
+  margin: 0 0 2rem;
+  font-size: .92rem;
+}
+.legal h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-h3);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 2rem 0 .7rem;
+}
+.legal p { color: var(--muted); margin: 0 0 1rem; }
+.legal ul { color: var(--muted); margin: 0 0 1rem; padding-left: 1.25rem; }
+.legal li { margin-bottom: .4rem; }
+.legal a { color: var(--copper-ink); }
+.legal strong { color: var(--ink); }
+
 /* ---- empty state (part with no questions authored yet) ---- */
 .empty-note {
   border: 1px dashed var(--line);

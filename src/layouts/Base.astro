@@ -1,15 +1,23 @@
 ---
 import '../styles/design-system.css';
+import Seo from '../components/Seo.astro';
 
 interface Props {
 	title: string;
 	description?: string;
+	image?: string;
+	type?: 'website' | 'article';
 }
 
 const {
 	title,
 	description = 'Interactive courses on embedded systems — from the RISC-V core to the kernel that boots on it, every abstraction traced down to the gate.',
+	image,
+	type,
 } = Astro.props;
+
+// Baked at build time (static site) — reflects the year the site was last built.
+const year = new Date().getFullYear();
 ---
 
 <!DOCTYPE html>
@@ -17,8 +25,19 @@ const {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
+  <meta name="generator" content={Astro.generator} />
+
+  <Seo title={title} description={description} image={image} type={type} />
+
+  <!-- icons + PWA manifest -->
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- browser chrome tint follows the page ground in each mode -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F8FB" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1117" />
 
   <!-- No-flash theme: set data-theme BEFORE first paint so the page never
        flashes the wrong colors. Falls back to system preference.
@@ -43,6 +62,9 @@ const {
 </head>
 <body>
 
+  <!-- keyboard users can jump straight to content, past the header -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
   <!-- ===================== header ===================== -->
   <header class="site-header">
     <div class="wrap">
@@ -56,15 +78,24 @@ const {
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <slot />
   </main>
 
   <!-- ===================== footer ===================== -->
   <footer class="site-footer">
     <div class="wrap">
-      <span><span style="color:var(--copper)">0x</span>REBOOT</span>
-      <span>every abstraction traced down to the gate</span>
+      <div class="footer-brand">
+        <span>&copy; {year} <span style="color:var(--copper)">0x</span>REBOOT</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/#modules">Modules</a>
+        <a href="/courses/embedded-system-design/#syllabus">Questions</a>
+        <a href="/courses/embedded-system-design/">Course</a>
+        <a href="/roadmap/">Roadmap</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
     </div>
   </footer>
 

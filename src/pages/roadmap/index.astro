@@ -17,12 +17,12 @@ const only = sorted.length === 1 ? sorted[0] : null;
 
 {
 	only ? (
-		<Base title={`${only.data.title} — 0xREBOOT`} description={only.data.tagline}>
+		<Base title={only.data.title} description={only.data.tagline}>
 			<RoadmapDetail roadmap={only} courses={courses} />
 		</Base>
 	) : (
 		<Base
-			title="Roadmaps — 0xREBOOT"
+			title="Roadmaps"
 			description="Guided paths through the 0xREBOOT courses."
 		>
 			<div class="wrap">

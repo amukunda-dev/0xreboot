@@ -32,7 +32,7 @@ const { course, units } = Astro.props;
 const { title, tagline, description } = course.data;
 ---
 
-<Base title={`${title} — 0xREBOOT`} description={tagline}>
+<Base title={title} description={tagline}>
 	<div class="wrap">
 		<div class="page-head">
 			<p class="tagline">// course · {units.length} parts</p>
@@ -40,7 +40,7 @@ const { title, tagline, description } = course.data;
 			<p class="lede">{description}</p>
 		</div>
 
-		<div class="section-block">
+		<div class="section-block" id="syllabus">
 			<h2>Syllabus</h2>
 			<ol class="syllabus">
 				{units.map((unit) => (
