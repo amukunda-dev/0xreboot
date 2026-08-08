@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import RoadmapDetail from '../../components/RoadmapDetail.astro';
+import '../../styles/course.css';
+
+/* Stable per-roadmap URL. /roadmap/ renders the same component when there is
+   only one roadmap, so this URL keeps working unchanged once a second one
+   lands and /roadmap/ turns into a chooser. */
+export async function getStaticPaths() {
+	const [roadmaps, courses] = await Promise.all([
+		getCollection('roadmaps'),
+		getCollection('courses'),
+	]);
+
+	return roadmaps.map((roadmap) => ({
+		params: { slug: roadmap.id },
+		props: { roadmap, courses },
+	}));
+}
+
+const { roadmap, courses } = Astro.props;
+---
+
+<Base title={`${roadmap.data.title} — 0xREBOOT`} description={roadmap.data.tagline}>
+	<RoadmapDetail roadmap={roadmap} courses={courses} />
+</Base>

@@ -1,0 +1,76 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Roadmap = CollectionEntry<'roadmaps'>;
+type Course = CollectionEntry<'courses'>;
+type Stage = Roadmap['data']['stages'][number];
+
+interface Props {
+	roadmap: Roadmap;
+	courses: Course[];
+}
+
+const { roadmap, courses } = Astro.props;
+const { title, description, courseSlugs, stages } = roadmap.data;
+
+/* Shared by /roadmap/ (single-roadmap case) and /roadmap/[slug]/ so the two
+   URLs can never drift apart. The course(s) named in the callout come from
+   `courseSlugs`, so this becomes a real multi-course selector the day a
+   second course exists — nothing here is hardcoded to one course. */
+const courseById = new Map(courses.map((c) => [c.id, c]));
+const linkedCourses = courseSlugs
+	.map((slug) => courseById.get(slug))
+	.filter((c): c is Course => Boolean(c));
+
+function unitsForStage(stage: Stage) {
+	const course = courseById.get(stage.courseSlug);
+	if (!course) return [];
+	return stage.parts
+		.map((p) => course.data.units.find((u) => u.part === p))
+		.filter((u): u is Course['data']['units'][number] => Boolean(u));
+}
+---
+
+<div class="wrap">
+	<div class="page-head">
+		<p class="tagline">// roadmap · {stages.length} stages</p>
+		<h1>{title}</h1>
+		<p class="lede">{description}</p>
+	</div>
+
+	<div class="section-block">
+		<h2>{linkedCourses.length > 1 ? 'Choose your course' : 'The course this covers'}</h2>
+		{linkedCourses.map((course) => (
+			<div class="course-callout">
+				<div class="cc-copy">
+					<p class="cc-label">Course</p>
+					<h3>{course.data.title}</h3>
+					<p class="cc-tagline">{course.data.tagline}</p>
+				</div>
+				<a class="btn-copper" href={`/courses/${course.id}/`}>
+					Start course
+					<span aria-hidden="true">→</span>
+				</a>
+			</div>
+		))}
+	</div>
+
+	<div class="section-block">
+		<h2>The path</h2>
+		<ol class="stages">
+			{stages.map((stage) => (
+				<li class="stage">
+					<h3>{stage.title}</h3>
+					<p>{stage.summary}</p>
+					<div class="stage-parts">
+						{unitsForStage(stage).map((unit) => (
+							<a href={`/questions/parts/${unit.slug}/`}>
+								Part {unit.part} · {unit.title}
+							</a>
+						))}
+					</div>
+				</li>
+			))}
+		</ol>
+	</div>
+</div>

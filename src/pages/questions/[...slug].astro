@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import QuestionLayout from '../../layouts/QuestionLayout.astro';
+
+export async function getStaticPaths() {
+	const allQuestions = await getCollection('questions');
+	const sorted = allQuestions.sort((a, b) => a.data.number - b.data.number);
+
+	return sorted.map((entry, i) => ({
+		params: { slug: entry.id },
+		props: {
+			question: entry,
+			prev: i > 0 ? sorted[i - 1] : null,
+			next: i < sorted.length - 1 ? sorted[i + 1] : null,
+		},
+	}));
+}
+
+const { question, prev, next } = Astro.props;
+const { Content, headings } = await render(question);
+---
+
+<QuestionLayout question={question} prev={prev} next={next} headings={headings}>
+	<Content />
+</QuestionLayout>

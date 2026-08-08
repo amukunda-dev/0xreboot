@@ -1,0 +1,115 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import Base from './Base.astro';
+import '../styles/question.css';
+
+interface Props {
+	question: CollectionEntry<'questions'>;
+	prev: CollectionEntry<'questions'> | null;
+	next: CollectionEntry<'questions'> | null;
+	headings: MarkdownHeading[];
+}
+
+const { question, prev, next, headings } = Astro.props;
+const { title, number, part, difficulty, scenario, tags, prompt, constraints, probes } = question.data;
+
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={`${title} — Embedded System Design — 0xREBOOT`} description={prompt}>
+	<div class="q-shell">
+		<p class="breadcrumb">
+			<a href="/">Embedded System Design</a>
+			<span class="sep">/</span>
+			<a href="#">{part}</a>
+			<span class="sep">/</span>
+			<span>Q{number}</span>
+		</p>
+
+		<div class="q-layout">
+
+			<!-- ============ sticky table of contents ============ -->
+			<nav class="q-toc" aria-label="Sections">
+				<p class="toc-label">// method</p>
+				<ol>
+					{toc.map((h) => (
+						<li><a href={`#${h.slug}`}>{h.text}</a></li>
+					))}
+				</ol>
+			</nav>
+
+			<!-- ============ article ============ -->
+			<article class="q-article">
+				<h1 class="q-title">{title}</h1>
+				<div class="q-meta">
+					<span class="q-chip level">{difficulty}</span>
+					{tags.map((tag) => <span class="q-chip">{tag}</span>)}
+					{scenario && <span class="q-chip scenario">Scenario</span>}
+				</div>
+
+				<!-- problem card: the raw bank entry -->
+				<section class="problem">
+					<h2>The problem</h2>
+					<p class="prompt">{prompt}</p>
+					<div class="spec-grid">
+						<div class="spec">
+							<h3>Constraints</h3>
+							<ul>
+								{constraints.map((c) => <li>{c}</li>)}
+							</ul>
+						</div>
+						<div class="spec">
+							<h3>A strong answer reaches</h3>
+							<ul class="checklist">
+								{probes.map((p) => (
+									<li><label><input type="checkbox" /> {p}</label></li>
+								))}
+							</ul>
+						</div>
+					</div>
+				</section>
+
+				<!-- ============ worked solution ============ -->
+				<div class="q-solution">
+					<p class="divider">Worked solution</p>
+					<slot />
+				</div>
+
+				<!-- prev / next -->
+				<nav class="q-nav" aria-label="Question navigation">
+					{prev && (
+						<a class="prev" href={`/questions/${prev.id}/`}>
+							<div class="dir">← previous</div>
+							<div class="name">Q{prev.data.number} · {prev.data.title}</div>
+						</a>
+					)}
+					{next && (
+						<a class="next" href={`/questions/${next.id}/`}>
+							<div class="dir">next →</div>
+							<div class="name">Q{next.data.number} · {next.data.title}</div>
+						</a>
+					)}
+				</nav>
+			</article>
+		</div>
+	</div>
+
+	<!-- TOC scrollspy (enhancement — links already work without it) -->
+	<script is:inline>
+		(function () {
+			var links = Array.prototype.slice.call(document.querySelectorAll(".q-toc a"));
+			var map = {};
+			links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+			var obs = new IntersectionObserver(function (entries) {
+				entries.forEach(function (e) {
+					if (e.isIntersecting) {
+						links.forEach(function (l) { l.classList.remove("active"); });
+						if (map[e.target.id]) map[e.target.id].classList.add("active");
+					}
+				});
+			}, { rootMargin: "-40% 0px -55% 0px" });
+			document.querySelectorAll(".q-solution h2[id]").forEach(function (s) { obs.observe(s); });
+		})();
+	</script>
+</Base>

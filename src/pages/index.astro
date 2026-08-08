@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LearningPathwayCard from '../components/LearningPathwayCard.astro';
+
+const allModules = await getCollection('modules');
+const byOrder = (a: (typeof allModules)[number], b: (typeof allModules)[number]) =>
+	a.data.order - b.data.order;
+
+const hardware = allModules.filter((m) => m.data.lane === 'hardware').sort(byOrder);
+const software = allModules.filter((m) => m.data.lane === 'software').sort(byOrder);
+
+/* Card copy comes from the roadmap entry (its `tagline` is the homepage card
+   subtext) rather than being hardcoded here, so the promo and the roadmap page
+   can't drift apart. */
+const roadmaps = await getCollection('roadmaps');
+const featuredRoadmap = roadmaps.sort((a, b) =>
+	a.data.title.localeCompare(b.data.title)
+)[0];
+---
+
+<Base
+	title="0xREBOOT — Fetch. Decode. Understand."
+	description="Interactive courses on embedded systems — from the RISC-V core to the kernel that boots on it, every abstraction traced down to the gate."
+>
+	<!-- ===================== hero ===================== -->
+	<section class="hero">
+		<div class="wrap">
+			<h1>Fetch. Decode. <span class="accent">Understand.</span></h1>
+			<p class="lede">
+				Interactive courses on embedded systems — from the RISC-V core to the
+				kernel that boots on it, every abstraction traced down to the gate.
+			</p>
+		</div>
+	</section>
+
+	<!-- =============== learning pathway promo =============== -->
+	{featuredRoadmap && (
+		<LearningPathwayCard
+			eyebrowLabel="Learning pathway"
+			title={featuredRoadmap.data.title}
+			description={featuredRoadmap.data.tagline}
+			ctaLabel="Explore the roadmap"
+			ctaHref="/roadmap/"
+		/>
+	)}
+
+	<!-- =============== course map (memory-map catalog) =============== -->
+	<section class="map">
+		<div class="wrap">
+			<p class="eyebrow">// course map · address space</p>
+			<h2>Trace it from the silicon up.</h2>
+			<p class="sub">
+				Two halves of the same machine: the hardware, and the software that
+				boots on it. Low addresses are the metal; high addresses are the OS.
+			</p>
+
+			<div class="lanes">
+
+				<!-- ---- Hardware lane (copper) ---- -->
+				<div class="lane hardware">
+					<div class="lane-head">
+						<span class="badge">0x0000 · silicon</span>
+						<h3>Hardware</h3>
+					</div>
+
+					{hardware.map((m) => (
+						<details class="module">
+							<summary>
+								<span class="offset">{m.data.offset}</span>
+								<span class="title">{m.data.title}</span>
+								<span class="chev">›</span>
+							</summary>
+							<div class="body">
+								<p set:html={m.data.blurb} />
+								<a class="start" href="#">start module →</a>
+							</div>
+						</details>
+					))}
+				</div>
+
+				<!-- ---- Software lane ---- -->
+				<div class="lane software">
+					<div class="lane-head">
+						<span class="badge">0x8000 · kernel</span>
+						<h3>Software</h3>
+					</div>
+
+					{software.map((m) => (
+						<details class="module">
+							<summary>
+								<span class="offset">{m.data.offset}</span>
+								<span class="title">{m.data.title}</span>
+								<span class="chev">›</span>
+							</summary>
+							<div class="body">
+								<p set:html={m.data.blurb} />
+								<a class="start" href="#">start module →</a>
+							</div>
+						</details>
+					))}
+				</div>
+
+			</div>
+		</div>
+	</section>
+</Base>

@@ -1,0 +1,142 @@
+---
+title: "Drone flight controller"
+number: 40
+part: "Real-Time & RTOS"
+difficulty: "Advanced"
+scenario: false
+tags: ["Real-time / RTOS", "Sensor fusion", "Control loops"]
+prompt: "Design the firmware for a multirotor flight controller that keeps the aircraft stable and responsive while degrading safely when something goes wrong."
+constraints:
+  - "1–8 kHz control loop"
+  - "<500 µs loop jitter"
+  - "IMU sensor fusion"
+  - "Failsafe on link loss"
+  - "Explicit arming sequence"
+probes:
+  - "Control-loop structure"
+  - "ISR timing budget"
+  - "Sensor fusion tradeoff"
+  - "Failsafe & arming logic"
+---
+
+## Clarify the problem
+
+Nothing about this design is fixed until you ask. The answers to a handful of questions decide your loop rate, your estimator, and your failsafe policy — so surface them before drawing a single box.
+
+- **Frame & actuators:** quad or hex? Do we own the ESC protocol (analog PWM, OneShot, DShot), or is it fixed?
+- **Control target:** rate-only (acro), self-levelling attitude, or full position hold with GPS? Each adds an outer loop and a sensor.
+- **Sensor suite:** IMU only, or IMU + barometer + magnetometer + GNSS?
+- **Compute:** MCU class, hardware FPU present, RAM/flash budget?
+- **Operator link:** RC (SBUS/PPM) or a telemetry link? What is the required behaviour on link loss?
+
+<div class="callout"><span class="tag">Interview signal</span> Leading with these shows you know the binding constraint here isn't compute — it's <em>timing determinism</em>. State that early.</div>
+
+## Requirements
+
+**Functional:** sample the IMU, estimate attitude, run stabilization to track operator setpoints, mix to motor outputs, handle arm/disarm, and detect faults to enter a safe state.
+
+**Non-functional (these shape the architecture):** a deterministic control loop at ≥1 kHz with `<500 µs` end-to-end jitter; bounded, constant sensor-to-motor latency; no dynamic allocation after init; a WCET-bounded loop body; and graceful degradation rather than a hard fault. The one to say out loud: **jitter, not throughput, is the constraint that drives every later decision.**
+
+## High-level architecture
+
+The core is a straight-line pipeline from sensor to motor, with two side inputs — the operator's setpoints, and a monitor that can override the output when things go wrong.
+
+<figure class="diagram">
+  <svg viewBox="0 0 740 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flight controller data flow: IMU to estimator to controller to mixer to ESCs, with RC input and a failsafe monitor.">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--copper)"/>
+      </marker>
+    </defs>
+    <style>
+      {`.bx  { fill: var(--surface); stroke: var(--copper); stroke-width: 1.5; }
+      .bx2 { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+      .t   { fill: var(--ink); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+      .s   { fill: var(--muted-2); font-family: var(--font-mono); font-size: 10px; }
+      .ln  { stroke: var(--copper); stroke-width: 1.5; fill: none; }
+      .dl  { stroke: var(--muted-2); stroke-width: 1.3; fill: none; stroke-dasharray: 4 3; }`}
+    </style>
+    <g>
+      <rect class="bx" x="10"  y="40" width="120" height="46" rx="8"/>
+      <text class="t" x="70"  y="62" text-anchor="middle">IMU</text>
+      <text class="s" x="70"  y="77" text-anchor="middle">SPI + DMA</text>
+
+      <rect class="bx" x="160" y="40" width="120" height="46" rx="8"/>
+      <text class="t" x="220" y="62" text-anchor="middle">Estimator</text>
+      <text class="s" x="220" y="77" text-anchor="middle">fusion</text>
+
+      <rect class="bx" x="310" y="40" width="120" height="46" rx="8"/>
+      <text class="t" x="370" y="62" text-anchor="middle">Controller</text>
+      <text class="s" x="370" y="77" text-anchor="middle">cascaded PID</text>
+
+      <rect class="bx" x="460" y="40" width="120" height="46" rx="8"/>
+      <text class="t" x="520" y="62" text-anchor="middle">Mixer</text>
+      <text class="s" x="520" y="77" text-anchor="middle">saturate</text>
+
+      <rect class="bx" x="610" y="40" width="120" height="46" rx="8"/>
+      <text class="t" x="670" y="62" text-anchor="middle">ESCs</text>
+      <text class="s" x="670" y="77" text-anchor="middle">DShot</text>
+    </g>
+    <line class="ln" x1="130" y1="63" x2="158" y2="63" marker-end="url(#arrow)"/>
+    <line class="ln" x1="280" y1="63" x2="308" y2="63" marker-end="url(#arrow)"/>
+    <line class="ln" x1="430" y1="63" x2="458" y2="63" marker-end="url(#arrow)"/>
+    <line class="ln" x1="580" y1="63" x2="608" y2="63" marker-end="url(#arrow)"/>
+    <rect class="bx2" x="310" y="150" width="120" height="42" rx="8"/>
+    <text class="t" x="370" y="170" text-anchor="middle">RC / Link</text>
+    <text class="s" x="370" y="184" text-anchor="middle">setpoints</text>
+    <line class="ln" x1="370" y1="150" x2="370" y2="88" marker-end="url(#arrow)"/>
+    <rect class="bx2" x="470" y="150" width="150" height="42" rx="8"/>
+    <text class="t" x="545" y="170" text-anchor="middle">Failsafe monitor</text>
+    <text class="s" x="545" y="184" text-anchor="middle">override → safe</text>
+    <line class="dl" x1="545" y1="150" x2="530" y2="88" marker-end="url(#arrow)"/>
+    <line class="dl" x1="470" y1="171" x2="432" y2="171"/>
+  </svg>
+  <figcaption>sensor → estimate → control → mix → actuate, with setpoints and a failsafe override</figcaption>
+</figure>
+
+## Decomposition & timing budget
+
+Structure the firmware around **one high-priority control task**, triggered by the gyro's data-ready interrupt (or a hardware timer locked to the loop rate). Triggering off fresh samples keeps the sample-to-actuation phase constant — that constant phase is most of your jitter budget. Everything else runs at lower priority: RC parsing, telemetry, logging, config.
+
+Budget the loop explicitly. In a 1 kHz (1000 µs) period you spend time on the DMA'd IMU read, the fusion step, the PID + mixer, and pushing the ESC frame — and you keep visible margin. Two rules make the budget hold: the loop body is strictly **non-blocking**, and its code and hot data live in **tightly-coupled memory** so a cache miss can never blow the deadline.
+
+<div class="callout"><span class="tag">Determinism</span> Kick the watchdog only from a <em>completed, healthy</em> loop iteration — never from a timer. A stalled control loop should trip the dog, not be masked by it.</div>
+
+## Deep dives
+
+**Loop timing & jitter.** Name your jitter sources — DMA bus contention, ISR nesting, cache effects — and how you bound each: fixed interrupt priorities, TCM for the loop, and a sensor-synced trigger instead of a free-running timer that beats against the sample clock.
+
+**Sensor fusion.** A complementary / Mahony filter is cheap and deterministic; an EKF is more accurate but heavier and far harder to bound for WCET. On a Cortex-M-class part, the complementary filter is usually the right call — reach for an EKF only when you have headroom and need position, not just attitude.
+
+**Actuation.** Prefer a digital ESC protocol (`DShot`) — checksummed, no analog calibration, clean timing — over analog PWM. Handle mixer saturation deliberately (airmode-style desaturation) so a maxed-out motor doesn't cost you control authority.
+
+**Numerics.** With a hardware FPU, single-precision float is fine and simpler to reason about; fall back to fixed-point only on an FPU-less part.
+
+## Failure, power, lifecycle
+
+- **Link loss:** an RC timeout drives a configurable failsafe — level-and-descend, or motors-off — with hysteresis so a marginal link doesn't chatter in and out.
+- **Sensor faults:** guard against stuck gyros and `NaN`s with range and plausibility checks; fall back or disarm on a bad estimate rather than flying on garbage.
+- **Arming interlocks:** refuse to arm if the craft isn't level, throttle isn't low, or calibration is stale — this is what prevents the classic prop-in-hand injury.
+- **Brown-out & reset:** independent watchdog, and a defined safe motor state coming out of reset.
+- **Config & OTA:** calibration persisted in NVM with a validity check; never update firmware in flight; verify and keep an A/B image.
+
+## Tradeoffs
+
+Say these out loud — naming the tension is the point:
+
+- Loop rate vs CPU headroom and power draw.
+- EKF accuracy vs WCET and determinism.
+- Float simplicity vs fixed-point on constrained parts.
+- A full RTOS vs a small fixed-priority scheduler — the latter often wins here.
+- Sensor-triggered vs timer-triggered loop.
+
+## Interviewer follow-ups
+
+Where a strong interviewer will push next:
+
+- How do you *measure* and guarantee the &lt;500 µs jitter bound?
+- How do you establish the loop's WCET?
+- What if the IMU sample rate doesn't equal the loop rate?
+- Add GPS position hold — what changes in the estimator and the loop structure?
+- How do you validate the failsafe path without crashing an aircraft?
+- Hex frame: how do you stay controllable after a single motor or ESC failure?

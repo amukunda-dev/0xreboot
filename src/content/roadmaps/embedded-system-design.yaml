@@ -1,0 +1,34 @@
+title: "Embedded System Design Roadmap"
+tagline: "Level up your embedded system design skills with our courses, perfect for beginners to pros."
+description: >
+  A guided path through the Embedded System Design course, in the order most
+  engineers should actually learn it: start with a single MCU, add real-time
+  deadlines, cross into silicon microarchitecture, then memory and
+  interconnect, then the cross-cutting concerns, and finish at whole-SoC
+  capstones.
+courseSlugs: ["embedded-system-design"]
+stages:
+  - title: "Foundations"
+    summary: "Build fluency with a single MCU end to end before adding real-time pressure or silicon design."
+    courseSlug: "embedded-system-design"
+    parts: [1, 2]
+  - title: "Real-Time & RTOS Systems"
+    summary: "Same skills, now under deadlines: RTOS tasks, ISR budgets, power tiers."
+    courseSlug: "embedded-system-design"
+    parts: [3]
+  - title: "Core & Multi-Core Silicon"
+    summary: "Cross from firmware into the processor itself: pipelines, out-of-order execution, coherency, big.LITTLE."
+    courseSlug: "embedded-system-design"
+    parts: [4, 5]
+  - title: "Memory, Interconnect & Determinism"
+    summary: "How the core talks to memory and the outside world, and how that traffic stays predictable."
+    courseSlug: "embedded-system-design"
+    parts: [6, 7, 8]
+  - title: "Power, Security & Connectivity"
+    summary: "The cross-cutting concerns that show up in almost every real design review."
+    courseSlug: "embedded-system-design"
+    parts: [9, 10, 11]
+  - title: "Platform Architecture Capstone"
+    summary: "Put it all together: whole-SoC and whole-product architecture questions."
+    courseSlug: "embedded-system-design"
+    parts: [12]

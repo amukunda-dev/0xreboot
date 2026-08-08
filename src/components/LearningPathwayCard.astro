@@ -1,0 +1,124 @@
+---
+/* Generic promo card — nothing here is specific to the embedded-system-design
+   roadmap, so a second course/roadmap can reuse it by passing different props.
+   Icons are inline SVG (no icon set is wired into the design system, and two
+   glyphs don't justify a font dependency); both are overridable via slots. */
+interface Props {
+	eyebrowLabel: string;
+	title: string;
+	description: string;
+	ctaLabel: string;
+	ctaHref: string;
+}
+
+const { eyebrowLabel, title, description, ctaLabel, ctaHref } = Astro.props;
+---
+
+<section class="pathway">
+	<div class="wrap">
+		<div class="pathway-card">
+			<div class="pathway-copy">
+				<p class="pathway-eyebrow">
+					<slot name="eyebrow-icon">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<polygon points="1 6 8 3 16 7 23 4 23 18 16 21 8 17 1 20" />
+							<line x1="8" y1="3" x2="8" y2="17" />
+							<line x1="16" y1="7" x2="16" y2="21" />
+						</svg>
+					</slot>
+					{eyebrowLabel}
+				</p>
+				<h2>{title}</h2>
+				<p class="pathway-body">{description}</p>
+			</div>
+
+			<a class="btn-copper pathway-cta" href={ctaHref}>
+				<slot name="cta-icon">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="10" />
+						<polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+					</svg>
+				</slot>
+				{ctaLabel}
+				<span aria-hidden="true">→</span>
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.pathway { padding-block: clamp(1rem, 3vw, 2rem); }
+
+	/* Separation from the page ground comes from the surface fill + shadow,
+	   not a stroke — hence no border. */
+	.pathway-card {
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: clamp(1.25rem, 3vw, 2.5rem);
+		background: var(--surface);
+		border-radius: 20px;
+		box-shadow: var(--shadow);
+		padding: clamp(1.6rem, 4vw, 2.6rem);
+	}
+
+	/* barely-there warm wash toward the top-right */
+	.pathway-card::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			120% 140% at 100% 0%,
+			color-mix(in srgb, var(--copper) 6%, transparent) 0%,
+			transparent 60%
+		);
+		pointer-events: none;
+	}
+
+	.pathway-copy { position: relative; min-width: 0; }
+
+	.pathway-eyebrow {
+		display: flex;
+		align-items: center;
+		gap: .45rem;
+		font-family: var(--font-mono);
+		font-size: .74rem;
+		font-weight: 500;
+		letter-spacing: .08em;
+		text-transform: uppercase;
+		/* --copper-ink, not --copper: the design system reserves copper-ink for
+		   small text so it clears AA against the surface. */
+		color: var(--copper-ink);
+		margin: 0 0 .7rem;
+	}
+	.pathway-eyebrow :global(svg) { width: 15px; height: 15px; flex: none; }
+
+	.pathway-card h2 {
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.15rem);
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		color: var(--ink);
+		margin: 0 0 .6rem;
+		max-width: 26ch;
+	}
+
+	.pathway-body {
+		color: var(--muted);
+		font-size: 1rem;
+		line-height: 1.6;
+		max-width: 54ch;
+		margin: 0;
+	}
+
+	.pathway-cta { position: relative; flex: none; }
+
+	@media (max-width: 720px) {
+		.pathway-card { align-items: flex-start; }
+		.pathway-cta { width: 100%; justify-content: center; }
+	}
+</style>

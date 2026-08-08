@@ -1,0 +1,308 @@
+/* ============================================================
+   0xREBOOT — design system
+   Palette sampled from the hero screenshot. Colors live as
+   custom properties so a theme swap is one attribute change.
+   ============================================================ */
+
+/* ---- LIGHT (default) ------------------------------------- */
+:root {
+  /* raw palette */
+  --paper:      #F6F8FB;   /* page ground (cool off-white) */
+  --surface:    #FFFFFF;   /* cards, header, buttons */
+  --line:       #D1D7DE;   /* hairlines / borders */
+  --ink:        #101028;   /* display + primary text */
+  --muted:      #354154;   /* body text */
+  --muted-2:    #6B7688;   /* captions / secondary */
+
+  --copper:     #D0905F;   /* accent — large text, borders, fills */
+  --copper-ink: #9C5F2C;   /* accent — small text / links (AA) */
+
+  /* Text/icon color on a solid --copper fill. Same hex as the light-mode
+     --ink; deliberately NOT overridden in dark mode, because --copper stays
+     light in both themes, so this must stay dark in both to keep contrast. */
+  --on-copper:  #101028;
+
+  --shadow: 0 1px 2px rgba(16,16,40,.04), 0 8px 24px rgba(16,16,40,.06);
+
+  /* type */
+  --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-body:    "Archivo", system-ui, -apple-system, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* fluid type scale (min → max across viewport) */
+  --step-eyebrow: .78rem;
+  --step-body:    clamp(1.05rem, 0.98rem + 0.4vw, 1.2rem);
+  --step-h3:      clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem);
+  --step-h2:      clamp(1.8rem, 1.4rem + 1.8vw, 2.6rem);
+  --step-hero:    clamp(2.7rem, 1.4rem + 6.2vw, 6.5rem);
+
+  /* geometry */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --maxw: 1180px;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+/* ---- DARK (explicit toggle) ------------------------------ */
+[data-theme="dark"] {
+  --paper:      #0E1117;
+  --surface:    #161B23;
+  --line:       #262D38;
+  --ink:        #EEF2F7;
+  --muted:      #B4BECB;
+  --muted-2:    #8793A3;
+
+  --copper:     #E1A46E;
+  --copper-ink: #ECB98A;
+
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+}
+
+/* ---- DARK (system pref, JS off) -------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #0E1117;
+    --surface:    #161B23;
+    --line:       #262D38;
+    --ink:        #EEF2F7;
+    --muted:      #B4BECB;
+    --muted-2:    #8793A3;
+    --copper:     #E1A46E;
+    --copper-ink: #ECB98A;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+}
+
+/* ============================================================
+   base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+a { color: var(--copper-ink); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
+.mono { font-family: var(--font-mono); }
+
+/* solid-copper pill CTA — shared by the pathway card and the course callout */
+.btn-copper {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .72rem 1.3rem;
+  background: var(--copper);
+  color: var(--on-copper);
+  border-radius: 999px;
+  font: 600 .92rem/1 var(--font-body);
+  white-space: nowrap;
+  transition: transform .2s ease, filter .2s ease;
+}
+.btn-copper:hover {
+  text-decoration: none;
+  color: var(--on-copper);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.btn-copper svg { width: 16px; height: 16px; flex: none; }
+
+/* ============================================================
+   header
+   ============================================================ */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 68px;
+}
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+/* logo is a link to home — keep it ink-colored and unstyled on hover,
+   overriding the global a / a:hover rules */
+.logo:hover { color: var(--ink); text-decoration: none; }
+.logo .hex { color: var(--copper); }
+
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .5rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 500 .9rem/1 var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.theme-toggle:hover { border-color: var(--copper); transform: translateY(-1px); }
+.theme-toggle svg { width: 16px; height: 16px; color: var(--copper); }
+
+/* ============================================================
+   hero
+   ============================================================ */
+.hero { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(2.5rem, 6vw, 5rem); }
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-hero);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin: 0 0 clamp(1.5rem, 3vw, 2.2rem);
+  max-width: 16ch;
+}
+.hero h1 .accent { color: var(--copper); }
+.hero p.lede {
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.55rem);
+  color: var(--muted);
+  max-width: 44ch;
+  margin: 0;
+}
+
+/* ============================================================
+   course map (the signature: catalog as a memory map)
+   ============================================================ */
+.map { padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem); }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step-eyebrow);
+  letter-spacing: .04em;
+  color: var(--muted-2);
+  margin: 0 0 .75rem;
+}
+.map > .wrap > h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-h2);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 .6rem;
+}
+.map .sub { color: var(--muted); max-width: 52ch; margin: 0 0 clamp(2rem,4vw,3rem); }
+
+.lanes { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px) { .lanes { grid-template-columns: 1fr; } }
+
+.lane { --accent: var(--copper); --accent-ink: var(--copper-ink); }
+
+.lane-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1rem; }
+.lane-head .badge {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .03em;
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  padding: .25rem .5rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.lane-head h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-h3);
+  color: var(--ink);
+  margin: 0;
+}
+
+/* module = native <details> disclosure (works with zero JS) */
+.module {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  margin-bottom: .7rem;
+  overflow: hidden;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.module:hover { box-shadow: var(--shadow); }
+.module[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+.module summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: .85rem;
+  padding: .95rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.module summary::-webkit-details-marker { display: none; }
+.module .offset {
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  color: var(--accent-ink);
+}
+.module .title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.module .chev {
+  color: var(--muted-2);
+  transition: transform .2s ease;
+  font-size: .9rem;
+}
+.module[open] .chev { transform: rotate(90deg); }
+
+.module .body {
+  padding: 0 1.1rem 1.1rem calc(1.1rem + 0.8rem + 3.5ch);
+  color: var(--muted);
+  font-size: .98rem;
+}
+.module .body p { margin: 0 0 .8rem; }
+.module .start {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.module .start:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ============================================================
+   footer
+   ============================================================ */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 2rem;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: .82rem;
+}
+.site-footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+/* ============================================================
+   motion / accessibility
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

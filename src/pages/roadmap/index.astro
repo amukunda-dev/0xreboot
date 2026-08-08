@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import RoadmapDetail from '../../components/RoadmapDetail.astro';
+import '../../styles/course.css';
+
+/* With exactly one roadmap, render it here directly — forcing a "pick your
+   roadmap" screen for a list of one is a pointless click. With more than one,
+   this becomes a chooser automatically. */
+const [roadmaps, courses] = await Promise.all([
+	getCollection('roadmaps'),
+	getCollection('courses'),
+]);
+const sorted = roadmaps.sort((a, b) => a.data.title.localeCompare(b.data.title));
+const only = sorted.length === 1 ? sorted[0] : null;
+---
+
+{
+	only ? (
+		<Base title={`${only.data.title} — 0xREBOOT`} description={only.data.tagline}>
+			<RoadmapDetail roadmap={only} courses={courses} />
+		</Base>
+	) : (
+		<Base
+			title="Roadmaps — 0xREBOOT"
+			description="Guided paths through the 0xREBOOT courses."
+		>
+			<div class="wrap">
+				<div class="page-head">
+					<p class="tagline">// roadmaps</p>
+					<h1>Choose your roadmap</h1>
+					<p class="lede">
+						Guided paths through the courses, each in the order most engineers
+						should actually learn it.
+					</p>
+				</div>
+
+				<div class="section-block">
+					{sorted.length > 0 ? (
+						sorted.map((r) => (
+							<div class="course-callout">
+								<div class="cc-copy">
+									<p class="cc-label">Roadmap · {r.data.stages.length} stages</p>
+									<h3>{r.data.title}</h3>
+									<p class="cc-tagline">{r.data.tagline}</p>
+								</div>
+								<a class="btn-copper" href={`/roadmap/${r.id}/`}>
+									View roadmap
+									<span aria-hidden="true">→</span>
+								</a>
+							</div>
+						))
+					) : (
+						<p class="empty-note">No roadmaps have been published yet.</p>
+					)}
+				</div>
+			</div>
+		</Base>
+	)
+}

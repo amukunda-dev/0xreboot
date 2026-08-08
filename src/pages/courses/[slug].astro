@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/course.css';
+
+export async function getStaticPaths() {
+	const [courses, questions] = await Promise.all([
+		getCollection('courses'),
+		getCollection('questions'),
+	]);
+
+	return courses.map((course) => ({
+		params: { slug: course.id },
+		props: {
+			course,
+			units: course.data.units.map((unit) => {
+				const [lo, hi] = unit.questionRange;
+				return {
+					...unit,
+					lo,
+					hi,
+					published: questions.filter(
+						(q) => q.data.number >= lo && q.data.number <= hi
+					).length,
+				};
+			}),
+		},
+	}));
+}
+
+const { course, units } = Astro.props;
+const { title, tagline, description } = course.data;
+---
+
+<Base title={`${title} — 0xREBOOT`} description={tagline}>
+	<div class="wrap">
+		<div class="page-head">
+			<p class="tagline">// course · {units.length} parts</p>
+			<h1>{title}</h1>
+			<p class="lede">{description}</p>
+		</div>
+
+		<div class="section-block">
+			<h2>Syllabus</h2>
+			<ol class="syllabus">
+				{units.map((unit) => (
+					<li class="unit">
+						<a href={`/questions/parts/${unit.slug}/`}>
+							<span class="num">{String(unit.part).padStart(2, '0')}</span>
+							<span class="title">{unit.title}</span>
+							<span class="count">Q{unit.lo}–{unit.hi}</span>
+						</a>
+					</li>
+				))}
+			</ol>
+		</div>
+	</div>
+</Base>

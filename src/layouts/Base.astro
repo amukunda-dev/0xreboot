@@ -1,0 +1,95 @@
+---
+import '../styles/design-system.css';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const {
+	title,
+	description = 'Interactive courses on embedded systems — from the RISC-V core to the kernel that boots on it, every abstraction traced down to the gate.',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+
+  <!-- No-flash theme: set data-theme BEFORE first paint so the page never
+       flashes the wrong colors. Falls back to system preference.
+       is:inline is load-bearing here — without it, Astro hoists this into a
+       deferred module script, which runs after the browser has already
+       started painting with the wrong theme. -->
+  <script is:inline>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Fonts. In the real Astro build, self-host these instead of hotlinking
+       Google Fonts — it's faster and removes a third-party dependency. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===================== header ===================== -->
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="0xREBOOT home"><span class="hex">0x</span>REBOOT</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Switch color theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <!-- ===================== footer ===================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><span style="color:var(--copper)">0x</span>REBOOT</span>
+      <span>every abstraction traced down to the gate</span>
+    </div>
+  </footer>
+
+  <!-- Toggle behavior (progressive enhancement — the page is fully usable
+       without this; it only flips the theme). is:inline for the same reason
+       as the no-flash script: keep it a plain, unbundled, un-deferred script. -->
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var label = document.getElementById("themeLabel");
+      var root = document.documentElement;
+
+      function sync() {
+        var isDark = root.getAttribute("data-theme") === "dark";
+        label.textContent = isDark ? "Light Mode" : "Dark Mode";
+      }
+      sync();
+
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        sync();
+      });
+    })();
+  </script>
+</body>
+</html>

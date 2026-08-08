@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/course.css';
+
+/* Part membership is derived from the course unit's `questionRange` against
+   each question's bank `number`. That keeps the part boundaries defined in
+   exactly one place (the course YAML) instead of duplicating a part-number
+   field across 200 question files, where it could drift out of sync with
+   `number`. Every unit emits a page even when no questions are authored yet,
+   so the course syllabus never links to a 404. */
+export async function getStaticPaths() {
+	const [courses, questions] = await Promise.all([
+		getCollection('courses'),
+		getCollection('questions'),
+	]);
+
+	return courses.flatMap((course) =>
+		course.data.units.map((unit) => {
+			const [lo, hi] = unit.questionRange;
+			return {
+				params: { part: unit.slug },
+				props: {
+					courseId: course.id,
+					courseTitle: course.data.title,
+					unit,
+					questions: questions
+						.filter((q) => q.data.number >= lo && q.data.number <= hi)
+						.sort((a, b) => a.data.number - b.data.number),
+				},
+			};
+		})
+	);
+}
+
+const { courseId, courseTitle, unit, questions } = Astro.props;
+const [lo, hi] = unit.questionRange;
+const total = hi - lo + 1;
+---
+
+<Base
+	title={`Part ${unit.part} · ${unit.title} — ${courseTitle} — 0xREBOOT`}
+	description={`${unit.title} — questions ${lo}–${hi} of the ${courseTitle} course.`}
+>
+	<div class="wrap">
+		<a class="back-link" href={`/courses/${courseId}/`}>← {courseTitle}</a>
+
+		<div class="page-head">
+			<p class="tagline">// part {unit.part} · questions {lo}–{hi}</p>
+			<h1>{unit.title}</h1>
+		</div>
+
+		<div class="section-block">
+			{questions.length > 0 ? (
+				<ul class="q-index">
+					{questions.map((q) => (
+						<li class="q-item">
+							<a href={`/questions/${q.id}/`}>
+								<span class="qnum">Q{q.data.number}</span>
+								<span class="qtitle">{q.data.title}</span>
+								<span class="qlevel">{q.data.difficulty}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p class="empty-note">
+					No questions from this part have been published yet. This part covers
+					bank questions <span class="mono-range">{lo}–{hi}</span>.
+				</p>
+			)}
+
+			{questions.length > 0 && questions.length < total && (
+				<p class="empty-note" style="margin-top:.8rem">
+					Showing {questions.length} of {total} questions in this part — the rest
+					are not published yet.
+				</p>
+			)}
+		</div>
+	</div>
+</Base>
