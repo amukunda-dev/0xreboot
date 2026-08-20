@@ -17,6 +17,8 @@
   .q-layout { grid-template-columns: 1fr; }
   .q-toc { position: static !important; display: none; }
 }
+/* stub questions (no worked solution yet) drop the TOC column entirely */
+.q-layout.no-toc { grid-template-columns: minmax(0, 1fr); }
 
 /* ---- breadcrumb ---- */
 .breadcrumb {
@@ -136,6 +138,19 @@
   margin: 0 0 2rem;
 }
 .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* ---- stub state: problem card only, worked solution not yet written ---- */
+.solution-pending .divider { margin-bottom: 1.25rem; }
+.solution-pending > p:not(.divider) {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  padding: 1.15rem 1.25rem;
+  color: var(--muted);
+  font-size: .97rem;
+  margin: 0;
+  max-width: 60ch;
+}
 
 /* Sections are plain `## ` headings in the MDX body (Astro auto-slugs their
    ids) — there is no wrapping `.section` element to key off, so the counter,

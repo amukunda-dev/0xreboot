@@ -1,0 +1,15 @@
+---
+title: "RISC-V CLINT (timer + software interrupts)"
+number: 124
+part: "Interrupts, Timers & Determinism"
+prompt: "RISC-V CLINT (timer + software interrupts)."
+constraints:
+  - "per-hart mtime/mtimecmp"
+  - "software IPIs"
+  - "multi-hart"
+probes:
+  - "timer compare"
+  - "IPI"
+  - "memory-mapped design"
+  - "multi-hart"
+---

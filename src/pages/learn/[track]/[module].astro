@@ -1,0 +1,99 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import TrackNav from '../../../components/TrackNav.astro';
+import TrackPrereqs from '../../../components/TrackPrereqs.astro';
+import WidgetPlaceholder from '../../../components/WidgetPlaceholder.astro';
+import { trackMeta } from '../../../data/tracks';
+import '../../../styles/course.css';
+import '../../../styles/track.css';
+
+export async function getStaticPaths() {
+	const [all, questions] = await Promise.all([
+		getCollection('tracks'),
+		getCollection('questions'),
+	]);
+
+	const moduleById = new Map(all.map((m) => [m.id, m]));
+	const questionById = new Map(questions.map((q) => [q.id, q]));
+
+	return all.map((entry) => {
+		// Sequence is derived from `order` within the track, never hardcoded.
+		const siblings = all
+			.filter((m) => m.data.track === entry.data.track)
+			.sort((a, b) => a.data.order - b.data.order);
+		const i = siblings.findIndex((m) => m.id === entry.id);
+		const prev = i > 0 ? siblings[i - 1] : null;
+		const next = i < siblings.length - 1 ? siblings[i + 1] : null;
+
+		// "Read first" only for prerequisites that aren't already the prev link.
+		const prereqs = entry.data.prerequisites
+			.filter((p) => p !== prev?.id)
+			.map((p) => moduleById.get(p))
+			.filter((m): m is (typeof all)[number] => Boolean(m));
+
+		// Cross-links are rendered ONLY for slugs that resolve to a real
+		// question — a broken link here is worse than no link.
+		const unlocked = entry.data.unlocks
+			.map((s) => questionById.get(s))
+			.filter((q): q is (typeof questions)[number] => Boolean(q));
+
+		const missing = entry.data.unlocks.filter((s) => !questionById.has(s));
+		if (missing.length > 0) {
+			console.warn(
+				`[tracks] ${entry.id}: unlocks slug(s) not found in questions collection, link(s) omitted: ${missing.join(', ')}`
+			);
+		}
+
+		return {
+			params: { track: entry.data.track, module: entry.id },
+			props: { entry, prev, next, prereqs, unlocked },
+		};
+	});
+}
+
+const { entry, prev, next, prereqs, unlocked } = Astro.props;
+const { track } = Astro.params;
+const { Content } = await render(entry);
+const meta = trackMeta(entry.data.track);
+---
+
+<Base title={entry.data.title} description={entry.data.summary} type="article">
+	<div class="wrap track-shell">
+		<a class="back-link" href={`/learn/${track}/`}>← {meta.title}</a>
+
+		<div class="page-head">
+			<p class="tagline">// module {entry.data.order} · {meta.title}</p>
+			<h1>{entry.data.title}</h1>
+			<p class="lede">{entry.data.summary}</p>
+		</div>
+
+		<div class="section-block">
+			<TrackPrereqs items={prereqs} trackSlug={track!} />
+
+			{entry.data.widget && <WidgetPlaceholder widget={entry.data.widget} />}
+
+			<div class="module-prose">
+				<Content />
+			</div>
+
+			{unlocked.length > 0 && (
+				<aside class="unlocks">
+					<h2>Ready for the real thing?</h2>
+					<p>This module is the background for these design questions:</p>
+					<ul>
+						{unlocked.map((q) => (
+							<li>
+								<a href={`/questions/${q.id}/`}>
+									Q{q.data.number} · {q.data.title} →
+								</a>
+							</li>
+						))}
+					</ul>
+				</aside>
+			)}
+
+			<TrackNav prev={prev} next={next} trackSlug={track!} />
+		</div>
+	</div>
+</Base>

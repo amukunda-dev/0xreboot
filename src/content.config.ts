@@ -9,6 +9,9 @@ const modules = defineCollection({
 		lane: z.enum(['hardware', 'software']),
 		order: z.number(),
 		blurb: z.string(),
+		// Where "start module →" points. Omitted while a module is still just a
+		// catalog teaser with nothing to link to yet.
+		href: z.string().optional(),
 	}),
 });
 
@@ -18,7 +21,10 @@ const questions = defineCollection({
 		title: z.string(),
 		number: z.number(),
 		part: z.string(),
-		difficulty: z.enum(['Foundational', 'Intermediate', 'Advanced']),
+		// Optional for now: difficulty is implicit in part ordering
+		// (foundational → SoC), so stubs omit it. Kept in the schema so
+		// individual questions can set it later.
+		difficulty: z.enum(['Foundational', 'Intermediate', 'Advanced']).optional(),
 		scenario: z.boolean().default(false),
 		tags: z.array(z.string()).default([]),
 		prompt: z.string(),
@@ -66,4 +72,24 @@ const roadmaps = defineCollection({
 	}),
 });
 
-export const collections = { modules, questions, courses, roadmaps };
+/* Track lessons ("How a CPU Actually Works", etc.) are a different content
+   shape from `modules`: modules are frontmatter-only teasers powering the
+   homepage memory-map catalog, whereas these are long-form, sequenced pages
+   with bodies. Kept as a separate collection so both schemas stay strict —
+   merging them would have forced nearly every field optional. Plain Markdown
+   (not MDX): `widget` is a mount-point instruction for the page shell, not an
+   inline component reference. */
+const tracks = defineCollection({
+	loader: glob({ pattern: '*.md', base: './src/content/tracks' }),
+	schema: z.object({
+		title: z.string(),
+		track: z.string(),
+		order: z.number(),
+		summary: z.string(),
+		prerequisites: z.array(z.string()).default([]),
+		unlocks: z.array(z.string()).default([]),
+		widget: z.string().nullable().default(null),
+	}),
+});
+
+export const collections = { modules, questions, courses, roadmaps, tracks };

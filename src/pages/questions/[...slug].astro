@@ -3,8 +3,19 @@ import { getCollection, render } from 'astro:content';
 import QuestionLayout from '../../layouts/QuestionLayout.astro';
 
 export async function getStaticPaths() {
-	const allQuestions = await getCollection('questions');
+	const [allQuestions, courses] = await Promise.all([
+		getCollection('questions'),
+		getCollection('courses'),
+	]);
 	const sorted = allQuestions.sort((a, b) => a.data.number - b.data.number);
+
+	// Map a question number to its course part slug (same range logic the part
+	// index uses) so the breadcrumb can link to the right part page.
+	const units = courses.flatMap((c) => c.data.units);
+	const partSlugFor = (n: number) => {
+		const unit = units.find((u) => n >= u.questionRange[0] && n <= u.questionRange[1]);
+		return unit?.slug;
+	};
 
 	return sorted.map((entry, i) => ({
 		params: { slug: entry.id },
@@ -12,14 +23,15 @@ export async function getStaticPaths() {
 			question: entry,
 			prev: i > 0 ? sorted[i - 1] : null,
 			next: i < sorted.length - 1 ? sorted[i + 1] : null,
+			partSlug: partSlugFor(entry.data.number),
 		},
 	}));
 }
 
-const { question, prev, next } = Astro.props;
+const { question, prev, next, partSlug } = Astro.props;
 const { Content, headings } = await render(question);
 ---
 
-<QuestionLayout question={question} prev={prev} next={next} headings={headings}>
+<QuestionLayout question={question} prev={prev} next={next} headings={headings} partSlug={partSlug}>
 	<Content />
 </QuestionLayout>

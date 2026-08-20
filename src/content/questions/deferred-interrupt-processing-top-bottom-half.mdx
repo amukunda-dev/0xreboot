@@ -1,0 +1,13 @@
+---
+title: "Deferred interrupt processing (top/bottom half)"
+number: 131
+part: "Interrupts, Timers & Determinism"
+prompt: "Deferred interrupt processing (top/bottom half)."
+constraints:
+  - "minimize ISR time"
+  - "bounded latency for deferred work"
+probes:
+  - "top/bottom half"
+  - "tasklets"
+  - "latency"
+---

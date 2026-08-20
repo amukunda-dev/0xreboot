@@ -287,6 +287,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-weight: 500;
 }
 .module .start:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* module with nothing to link to yet — honest label instead of a dead href="#" */
+.module .start-soon {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--muted-2);
+}
 
 /* ============================================================
    footer

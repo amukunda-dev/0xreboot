@@ -1,0 +1,14 @@
+---
+title: "Branch predictor for an embedded core"
+number: 61
+part: "Processor & Core Microarchitecture"
+prompt: "Branch predictor for an embedded core."
+constraints:
+  - "<2 KB state"
+  - ">90% accuracy on control-heavy code"
+  - "1-cycle predict"
+probes:
+  - "BHT/BTB"
+  - "gshare"
+  - "misprediction recovery"
+---

@@ -1,0 +1,20 @@
+---
+/* Mount point for an interactive widget that hasn't been built yet. The real
+   builds are deliberately scoped out (post-deploy milestone), so this renders a
+   clearly-labeled placeholder instead — pages stay complete and shippable.
+   The per-module *mode* (hazard / branch / single-instruction) lives as an
+   authoring comment in each module body, not in frontmatter, so it is not
+   surfaced here. */
+interface Props {
+	widget: string;
+}
+
+const { widget } = Astro.props;
+const label = widget.replace(/-/g, ' ');
+---
+
+<div class="widget-placeholder" role="note">
+	<span class="wp-tag">Interactive</span>
+	<span class="wp-name">{label}</span>
+	<span class="wp-soon">— coming soon</span>
+</div>

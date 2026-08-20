@@ -1,0 +1,15 @@
+---
+title: "Deterministic PLC-style controller"
+number: 45
+part: "Real-Time & RTOS Systems"
+prompt: "Deterministic PLC-style controller."
+constraints:
+  - "fixed 1 ms scan"
+  - "<50 µs jitter"
+  - "WCET-bounded"
+  - "watchdog"
+probes:
+  - "determinism"
+  - "WCET analysis"
+  - "scan cycle"
+---

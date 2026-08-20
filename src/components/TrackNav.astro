@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type TrackEntry = CollectionEntry<'tracks'>;
+
+/* Prev/next derived from `order` within the track by the caller — never
+   hardcoded per page. Shared by every module page in every track. */
+interface Props {
+	prev: TrackEntry | null;
+	next: TrackEntry | null;
+	trackSlug: string;
+}
+
+const { prev, next, trackSlug } = Astro.props;
+const href = (e: TrackEntry) => `/learn/${trackSlug}/${e.id}/`;
+---
+
+{(prev || next) && (
+	<nav class="track-nav" aria-label="Module navigation">
+		{prev && (
+			<a class="prev" href={href(prev)}>
+				<div class="dir">← previous module</div>
+				<div class="name">{prev.data.order}. {prev.data.title}</div>
+			</a>
+		)}
+		{next && (
+			<a class="next" href={href(next)}>
+				<div class="dir">next module →</div>
+				<div class="name">{next.data.order}. {next.data.title}</div>
+			</a>
+		)}
+	</nav>
+)}

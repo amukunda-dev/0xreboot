@@ -1,0 +1,252 @@
+/* ============================================================
+   0xREBOOT — module track pages (learn layer)
+   Depends on design-system.css for tokens; reuses course.css for
+   .page-head / .section-block / .back-link. No new colors.
+   ============================================================ */
+
+.track-shell { max-width: 900px; }
+
+/* ---- track index: numbered module list ---- */
+.track-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.track-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--copper);
+  border-radius: var(--radius-sm);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.track-item:hover { box-shadow: var(--shadow); }
+.track-item > a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .4rem .9rem;
+  padding: 1rem 1.15rem;
+  color: inherit;
+}
+.track-item > a:hover { text-decoration: none; }
+.track-item .num {
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  color: var(--copper-ink);
+  grid-row: 1 / span 2;
+}
+.track-item .t {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.track-item .s { color: var(--muted); font-size: .93rem; line-height: 1.5; }
+
+/* ---- module page prose ---- */
+.module-prose { max-width: 68ch; }
+.module-prose h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 2.25rem 0 .75rem;
+  scroll-margin-top: 88px;
+}
+.module-prose p { color: var(--muted); margin: 0 0 1rem; }
+.module-prose ul, .module-prose ol { color: var(--muted); margin: 0 0 1rem; padding-left: 1.25rem; }
+.module-prose li { margin-bottom: .4rem; }
+.module-prose strong { color: var(--ink); }
+.module-prose a { color: var(--copper-ink); }
+.module-prose code {
+  font-family: var(--font-mono);
+  font-size: .88em;
+  background: color-mix(in srgb, var(--copper) 10%, transparent);
+  padding: .1em .35em;
+  border-radius: 4px;
+  color: var(--copper-ink);
+}
+/* Shiki sets background AND color inline on <pre>, so don't fight it — a
+   forced color here lands dark-on-dark for untagged fences (which Shiki
+   leaves untokenized). Style only the frame; let Shiki own the colors. */
+.module-prose pre {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  margin: 0 0 1.25rem;
+  font-size: .86rem;
+  line-height: 1.55;
+}
+.module-prose pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+.module-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.25rem;
+  font-size: .92rem;
+}
+.module-prose th, .module-prose td {
+  border: 1px solid var(--line);
+  padding: .5rem .7rem;
+  text-align: left;
+  color: var(--muted);
+}
+.module-prose th { color: var(--ink); font-weight: 600; background: var(--surface); }
+
+/* ============================================================
+   animated figures
+   Motion lives in CSS (not SMIL) so the global
+   prefers-reduced-motion rule in design-system.css disables it
+   for free. Colors come from theme tokens, so figures follow the
+   light/dark toggle — which a baked GIF could never do.
+   ============================================================ */
+.fig {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1.35rem 1.25rem 1.1rem;
+  margin: 0 0 1.75rem;
+}
+.fig svg { width: 100%; height: auto; display: block; }
+.fig figcaption {
+  font-family: var(--font-mono);
+  font-size: .73rem;
+  color: var(--muted-2);
+  margin-top: .9rem;
+  text-align: center;
+  line-height: 1.5;
+}
+.fig .f-box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.fig .f-hl { fill: color-mix(in srgb, var(--copper) 16%, transparent); stroke: var(--copper); stroke-width: 1.5; }
+.fig .f-t { fill: var(--ink); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+.fig .f-s { fill: var(--muted-2); font-family: var(--font-mono); font-size: 10px; }
+.fig .f-ln { stroke: var(--copper); stroke-width: 1.5; fill: none; }
+.fig .f-axis { stroke: var(--line); stroke-width: 1; fill: none; }
+.fig .f-wave { stroke: var(--copper); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.fig .f-mark { stroke: var(--muted-2); stroke-width: 1; stroke-dasharray: 3 3; }
+
+/* --- boot sequence: a highlight steps through five stages --- */
+@keyframes fig-step {
+  0%,   2%  { opacity: 0; }
+  5%,  17%  { opacity: 1; }
+  20%, 100% { opacity: 0; }
+}
+.fig .step { opacity: 0; animation: fig-step 6s linear infinite; }
+.fig .step-1 { animation-delay: 0s; }
+.fig .step-2 { animation-delay: 1.2s; }
+.fig .step-3 { animation-delay: 2.4s; }
+.fig .step-4 { animation-delay: 3.6s; }
+.fig .step-5 { animation-delay: 4.8s; }
+
+/* --- terminal: lines type in, then the screen recycles --- */
+@keyframes fig-line {
+  0%,  1%  { opacity: 0; }
+  4%, 90%  { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+.fig .tline { opacity: 0; animation: fig-line 13s linear infinite; }
+@keyframes fig-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.fig .caret { animation: fig-caret 1.1s step-end infinite; }
+
+/* --- timing diagram: a playhead sweeps the capture --- */
+@keyframes fig-sweep {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(660px); }
+}
+.fig .sweep { animation: fig-sweep 6s linear infinite; }
+@keyframes fig-cue { 0%, 100% { opacity: .25; } }
+.fig .cue { opacity: .25; animation: fig-cue 6s linear infinite; }
+.fig .cue-1 { animation-name: fig-cue-1; }
+.fig .cue-2 { animation-name: fig-cue-2; }
+.fig .cue-3 { animation-name: fig-cue-3; }
+@keyframes fig-cue-1 { 0%,12% { opacity:.25 } 16%,100% { opacity:1 } }
+@keyframes fig-cue-2 { 0%,26% { opacity:.25 } 30%,100% { opacity:1 } }
+@keyframes fig-cue-3 { 0%,42% { opacity:.25 } 46%,100% { opacity:1 } }
+
+/* ---- widget mount placeholder (real widgets are separate work) ---- */
+.widget-placeholder {
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  border: 1px dashed var(--copper);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--copper) 7%, transparent);
+  padding: 1.15rem 1.25rem;
+  margin: 0 0 2rem;
+}
+.widget-placeholder .wp-tag {
+  font-family: var(--font-mono);
+  font-size: .68rem; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--copper-ink);
+  border: 1px solid color-mix(in srgb, var(--copper) 40%, transparent);
+  border-radius: 999px;
+  padding: .2rem .55rem;
+  flex: none;
+}
+.widget-placeholder .wp-name { color: var(--ink); font-weight: 600; }
+.widget-placeholder .wp-soon { color: var(--muted-2); font-size: .9rem; }
+
+/* ---- "Read first" prerequisites ---- */
+.prereq-note {
+  border-left: 3px solid var(--copper);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: .85rem 1rem;
+  margin: 0 0 1.75rem;
+  font-size: .93rem;
+  color: var(--muted);
+}
+.prereq-note .pn-label {
+  font-family: var(--font-mono);
+  font-size: .7rem; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--copper-ink);
+  display: block; margin-bottom: .3rem;
+}
+
+/* ---- "Ready for the real thing?" question cross-links ---- */
+.unlocks {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1.25rem 1.35rem;
+  margin: 2.5rem 0 0;
+  box-shadow: var(--shadow);
+}
+.unlocks h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-h3);
+  color: var(--ink);
+  margin: 0 0 .35rem;
+}
+.unlocks p { color: var(--muted); font-size: .93rem; margin: 0 0 .9rem; }
+.unlocks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.unlocks a {
+  display: inline-flex; align-items: baseline; gap: .5rem;
+  font-family: var(--font-mono);
+  font-size: .84rem;
+  color: var(--copper-ink);
+}
+
+/* ---- prev / next module nav ---- */
+.track-nav {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+  margin-top: 2.5rem;
+}
+@media (max-width: 620px) { .track-nav { grid-template-columns: 1fr; } }
+.track-nav a {
+  display: block;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  transition: border-color .2s ease;
+}
+.track-nav a:hover { border-color: var(--copper); text-decoration: none; }
+.track-nav .dir { font-family: var(--font-mono); font-size: .72rem; color: var(--muted-2); }
+.track-nav .name { color: var(--ink); font-weight: 600; margin-top: .2rem; }
+.track-nav a.next { text-align: right; grid-column: 2; }
+@media (max-width: 620px) { .track-nav a.next { grid-column: 1; text-align: left; } }

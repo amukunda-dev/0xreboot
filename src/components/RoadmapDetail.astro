@@ -39,23 +39,6 @@ function unitsForStage(stage: Stage) {
 	</div>
 
 	<div class="section-block">
-		<h2>{linkedCourses.length > 1 ? 'Choose your course' : 'The course this covers'}</h2>
-		{linkedCourses.map((course) => (
-			<div class="course-callout">
-				<div class="cc-copy">
-					<p class="cc-label">Course</p>
-					<h3>{course.data.title}</h3>
-					<p class="cc-tagline">{course.data.tagline}</p>
-				</div>
-				<a class="btn-copper" href={`/courses/${course.id}/`}>
-					Start course
-					<span aria-hidden="true">→</span>
-				</a>
-			</div>
-		))}
-	</div>
-
-	<div class="section-block">
 		<h2>The path</h2>
 		<ol class="stages">
 			{stages.map((stage) => (
@@ -72,5 +55,22 @@ function unitsForStage(stage: Stage) {
 				</li>
 			))}
 		</ol>
+	</div>
+
+	<div class="section-block">
+		<h2>{linkedCourses.length > 1 ? 'Choose your course' : 'The course this covers'}</h2>
+		{linkedCourses.map((course) => (
+			<div class="course-callout">
+				<div class="cc-copy">
+					<p class="cc-label">Course</p>
+					<h3>{course.data.title}</h3>
+					<p class="cc-tagline">{course.data.tagline}</p>
+				</div>
+				<a class="btn-copper" href={`/courses/${course.id}/`}>
+					Start course
+					<span aria-hidden="true">→</span>
+				</a>
+			</div>
+		))}
 	</div>
 </div>

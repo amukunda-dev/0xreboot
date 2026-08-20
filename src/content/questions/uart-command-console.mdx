@@ -1,0 +1,14 @@
+---
+title: "UART command console"
+number: 18
+part: "Foundations & Single-Function Devices"
+prompt: "UART command console."
+constraints:
+  - "115200 baud"
+  - "no dropped chars at line rate"
+  - "≤256 B buffer"
+probes:
+  - "ring buffer"
+  - "line parsing"
+  - "command dispatch"
+---

@@ -1,0 +1,14 @@
+---
+title: "Button debounce subsystem"
+number: 4
+part: "Foundations & Single-Function Devices"
+prompt: "Button debounce subsystem for N buttons."
+constraints:
+  - "tolerate 10 ms bounce"
+  - "<20 ms latency"
+  - "one timer ISR for all"
+probes:
+  - "sampled debounce"
+  - "hysteresis"
+  - "state per button"
+---

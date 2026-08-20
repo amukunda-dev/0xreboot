@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type TrackEntry = CollectionEntry<'tracks'>;
+
+/* "Read first" — only for prerequisites that are NOT the immediately-previous
+   module (that one is already reachable via the prev link, so repeating it
+   would be noise). The caller does the filtering; this just renders. */
+interface Props {
+	items: TrackEntry[];
+	trackSlug: string;
+}
+
+const { items, trackSlug } = Astro.props;
+---
+
+{items.length > 0 && (
+	<div class="prereq-note">
+		<span class="pn-label">Read first</span>
+		{items.map((m, i) => (
+			<>
+				{i > 0 && <span>, </span>}
+				<a href={`/learn/${trackSlug}/${m.id}/`}>{m.data.title}</a>
+			</>
+		))}
+	</div>
+)}

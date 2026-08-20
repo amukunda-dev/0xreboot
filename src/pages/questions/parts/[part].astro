@@ -58,7 +58,7 @@ const total = hi - lo + 1;
 							<a href={`/questions/${q.id}/`}>
 								<span class="qnum">Q{q.data.number}</span>
 								<span class="qtitle">{q.data.title}</span>
-								<span class="qlevel">{q.data.difficulty}</span>
+								{q.data.difficulty && <span class="qlevel">{q.data.difficulty}</span>}
 							</a>
 						</li>
 					))}

@@ -73,7 +73,11 @@ const featuredRoadmap = roadmaps.sort((a, b) =>
 							</summary>
 							<div class="body">
 								<p set:html={m.data.blurb} />
-								<a class="start" href="#">start module →</a>
+								{m.data.href ? (
+									<a class="start" href={m.data.href}>start module →</a>
+								) : (
+									<span class="start-soon">coming soon</span>
+								)}
 							</div>
 						</details>
 					))}
@@ -95,7 +99,11 @@ const featuredRoadmap = roadmaps.sort((a, b) =>
 							</summary>
 							<div class="body">
 								<p set:html={m.data.blurb} />
-								<a class="start" href="#">start module →</a>
+								{m.data.href ? (
+									<a class="start" href={m.data.href}>start module →</a>
+								) : (
+									<span class="start-soon">coming soon</span>
+								)}
 							</div>
 						</details>
 					))}

@@ -9,44 +9,53 @@ interface Props {
 	prev: CollectionEntry<'questions'> | null;
 	next: CollectionEntry<'questions'> | null;
 	headings: MarkdownHeading[];
+	partSlug?: string; // links the breadcrumb part to its index page
 }
 
-const { question, prev, next, headings } = Astro.props;
+const { question, prev, next, headings, partSlug } = Astro.props;
 const { title, number, part, difficulty, scenario, tags, prompt, constraints, probes } = question.data;
 
 const toc = headings.filter((h) => h.depth === 2);
+// A question with ## sections has a worked solution; one with none is a stub
+// (problem card only) and gets a graceful "in progress" state instead.
+const hasSolution = toc.length > 0;
+const hasMeta = Boolean(difficulty) || tags.length > 0 || scenario;
 ---
 
 <Base title={title} description={prompt} type="article">
 	<div class="q-shell">
 		<p class="breadcrumb">
-			<a href="/">Embedded System Design</a>
+			<a href="/courses/embedded-system-design/">Embedded System Design</a>
 			<span class="sep">/</span>
-			<a href="#">{part}</a>
+			{partSlug ? <a href={`/questions/parts/${partSlug}/`}>{part}</a> : <span>{part}</span>}
 			<span class="sep">/</span>
 			<span>Q{number}</span>
 		</p>
 
-		<div class="q-layout">
+		<div class:list={['q-layout', { 'no-toc': !hasSolution }]}>
 
 			<!-- ============ sticky table of contents ============ -->
-			<nav class="q-toc" aria-label="Sections">
-				<p class="toc-label">// method</p>
-				<ol>
-					{toc.map((h) => (
-						<li><a href={`#${h.slug}`}>{h.text}</a></li>
-					))}
-				</ol>
-			</nav>
+			{hasSolution && (
+				<nav class="q-toc" aria-label="Sections">
+					<p class="toc-label">// method</p>
+					<ol>
+						{toc.map((h) => (
+							<li><a href={`#${h.slug}`}>{h.text}</a></li>
+						))}
+					</ol>
+				</nav>
+			)}
 
 			<!-- ============ article ============ -->
 			<article class="q-article">
 				<h1 class="q-title">{title}</h1>
-				<div class="q-meta">
-					<span class="q-chip level">{difficulty}</span>
-					{tags.map((tag) => <span class="q-chip">{tag}</span>)}
-					{scenario && <span class="q-chip scenario">Scenario</span>}
-				</div>
+				{hasMeta && (
+					<div class="q-meta">
+						{difficulty && <span class="q-chip level">{difficulty}</span>}
+						{tags.map((tag) => <span class="q-chip">{tag}</span>)}
+						{scenario && <span class="q-chip scenario">Scenario</span>}
+					</div>
+				)}
 
 				<!-- problem card: the raw bank entry -->
 				<section class="problem">
@@ -71,10 +80,22 @@ const toc = headings.filter((h) => h.depth === 2);
 				</section>
 
 				<!-- ============ worked solution ============ -->
-				<div class="q-solution">
-					<p class="divider">Worked solution</p>
-					<slot />
-				</div>
+				{hasSolution ? (
+					<div class="q-solution">
+						<p class="divider">Worked solution</p>
+						<slot />
+					</div>
+				) : (
+					<div class="solution-pending">
+						<p class="divider">Worked solution</p>
+						<p>
+							A full worked solution for this question is in progress. The
+							problem statement, constraints, and the &ldquo;strong answer
+							reaches&rdquo; checklist above are the complete question — use them
+							to run the design loop yourself in the meantime.
+						</p>
+					</div>
+				)}
 
 				<!-- prev / next -->
 				<nav class="q-nav" aria-label="Question navigation">

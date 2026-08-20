@@ -1,0 +1,15 @@
+---
+title: "Cluster power-gating and idle management"
+number: 83
+part: "Heterogeneous & Multi-Core Architecture"
+prompt: "Cluster power-gating and idle management."
+constraints:
+  - "retain-or-off"
+  - "wake <50 µs"
+  - "leakage budget"
+probes:
+  - "power domains"
+  - "retention"
+  - "wake latency"
+  - "race-free transitions"
+---

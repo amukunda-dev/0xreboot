@@ -1,7 +1,7 @@
 ---
 title: Interrupt Controllers
-offset: "0x28"
+offset: "0x30"
 lane: hardware
-order: 6
+order: 7
 blurb: "CLINT, PLIC, CLIC: turning asynchronous events into vectored, prioritized handlers."
 ---

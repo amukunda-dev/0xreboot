@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/course.css';
+import '../../../styles/track.css';
+import { trackMeta } from '../../../data/tracks';
+
+export async function getStaticPaths() {
+	const all = await getCollection('tracks');
+	const slugs = [...new Set(all.map((m) => m.data.track))];
+
+	return slugs.map((slug) => ({
+		params: { track: slug },
+		props: {
+			modules: all
+				.filter((m) => m.data.track === slug)
+				.sort((a, b) => a.data.order - b.data.order),
+		},
+	}));
+}
+
+const { modules } = Astro.props;
+const { track } = Astro.params;
+const meta = trackMeta(track!);
+---
+
+<Base title={meta.title} description={meta.description || meta.title}>
+	<div class="wrap track-shell">
+		<div class="page-head">
+			<p class="tagline">// track · {modules.length} modules</p>
+			<h1>{meta.title}</h1>
+			{meta.description && <p class="lede">{meta.description}</p>}
+		</div>
+
+		<div class="section-block">
+			<ol class="track-list">
+				{modules.map((m) => (
+					<li class="track-item">
+						<a href={`/learn/${track}/${m.id}/`}>
+							<span class="num">{String(m.data.order).padStart(2, '0')}</span>
+							<span class="t">{m.data.title}</span>
+							<span class="s">{m.data.summary}</span>
+						</a>
+					</li>
+				))}
+			</ol>
+		</div>
+	</div>
+</Base>
